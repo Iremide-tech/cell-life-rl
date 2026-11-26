@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+.env
+*.egg-info/
+dist/
+build/
+
+# Models & logs (keep structure, ignore heavy files)
+models/**/*.zip
+models/**/*.pth
+models/**/*.onnx
+logs/**
+!models/.gitkeep
+!logs/.gitkeep
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+*.swp
+
+# Jupyter
+.ipynb_checkpoints/

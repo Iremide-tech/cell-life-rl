@@ -1,0 +1,41 @@
+# Default configuration for Cell Life RL
+
+env:
+  max_steps: 1000
+  grid_size: 20
+  initial_energy: 100.0
+  initial_health: 100.0
+  food_spawn_rate: 0.08
+  toxin_spawn_rate: 0.03
+  base_metabolism: 0.4
+  division_energy_threshold: 85.0
+  temperature_comfort: 25.0
+  temperature_range: 15.0   # comfort zone size
+
+training:
+  algorithm: "PPO"
+  total_timesteps: 300000
+  learning_rate: 0.0003
+  n_steps: 2048
+  batch_size: 64
+  n_epochs: 10
+  gamma: 0.99
+  ent_coef: 0.01
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+  policy: "MlpPolicy"
+  device: "auto"          # "cuda" if available, else "cpu"
+  seed: 42
+  log_interval: 10
+  save_freq: 50000
+  model_dir: "models"
+  tensorboard_log: "logs"
+
+reward:
+  alive: 0.05
+  energy_gain: 1.5
+  damage: -2.0
+  toxin_penalty: -1.0
+  temp_penalty: -0.8
+  division_bonus: 25.0
+  death_penalty: -30.0
