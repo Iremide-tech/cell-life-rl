@@ -1,3 +1,3 @@
-from .cell_env import CellEnv
+from .cell_env import MultiCellEnv
 
-__all__ = ["CellEnv"]
+__all__ = ["MultiCellEnv"]

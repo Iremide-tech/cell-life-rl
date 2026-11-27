@@ -1,41 +1,68 @@
-# Default configuration for Cell Life RL
+# Cell Life RL – Default Config (v0.2)
 
 env:
-  max_steps: 1000
-  grid_size: 20
-  initial_energy: 100.0
+  grid_size: 24
+  max_steps: 1500
+  n_agents: 8                    # starting number of cells
+  max_agents: 30
+  initial_energy: 90.0
   initial_health: 100.0
-  food_spawn_rate: 0.08
-  toxin_spawn_rate: 0.03
-  base_metabolism: 0.4
-  division_energy_threshold: 85.0
+  base_metabolism: 0.35
+  division_energy_threshold: 95.0
+  food_spawn_rate: 0.04          # natural background spawn (god can override)
+  toxin_spawn_rate: 0.015
   temperature_comfort: 25.0
-  temperature_range: 15.0   # comfort zone size
+  temperature_range: 12.0
+  structure_build_cost: 25.0     # energy cost to build
+  store_amount: 15.0             # how much a cell can store per action
+
+reward:
+  # Individual
+  alive: 0.02
+  energy_gain: 1.2
+  damage: -1.8
+  toxin_penalty: -0.9
+  temp_penalty: -0.7
+  division_bonus: 12.0
+  death_penalty: -15.0
+
+  # Colony-level (shared signal)
+  colony_biomass: 0.015          # total energy+health of all living cells
+  stored_resources: 0.025        # food sitting in world storage
+  structures: 0.04               # number of built structures
+  avg_health: 0.01
 
 training:
   algorithm: "PPO"
-  total_timesteps: 300000
+  total_timesteps: 500000
   learning_rate: 0.0003
   n_steps: 2048
   batch_size: 64
   n_epochs: 10
-  gamma: 0.99
-  ent_coef: 0.01
+  gamma: 0.995
+  ent_coef: 0.015
   vf_coef: 0.5
   max_grad_norm: 0.5
   policy: "MlpPolicy"
-  device: "auto"          # "cuda" if available, else "cpu"
+  device: "auto"
   seed: 42
-  log_interval: 10
   save_freq: 50000
   model_dir: "models"
   tensorboard_log: "logs"
 
-reward:
-  alive: 0.05
-  energy_gain: 1.5
-  damage: -2.0
-  toxin_penalty: -1.0
-  temp_penalty: -0.8
-  division_bonus: 25.0
-  death_penalty: -30.0
+# Curriculum ideas (used by training script later)
+god_curriculum:
+  enabled: true
+  phases:
+    - name: "gentle"
+      duration: 100000
+      food_multiplier: 1.6
+      toxin_multiplier: 0.4
+    - name: "balanced"
+      duration: 200000
+      food_multiplier: 1.0
+      toxin_multiplier: 1.0
+    - name: "harsh"
+      duration: 200000
+      food_multiplier: 0.55
+      toxin_multiplier: 1.8

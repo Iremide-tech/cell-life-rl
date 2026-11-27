@@ -1,38 +1,46 @@
 # Cell Life RL
 
-Reinforcement Learning agents for autonomous cell survival and evolution.
+**Player = God. Cells = Emerging intelligence.**
 
-This is the **ML companion** for the Godot cellular life simulation.
-You focus on the game (Godot). This repo handles training intelligent cells that can later be integrated back into the game.
+This is the machine learning companion for a Godot cellular civilization game.
 
-## Goal
+You (the player) act as a god: you control resources, environment conditions, disasters, and blessings.
+The cells are autonomous learning agents. They must figure out how to use whatever you give them to survive, improve their world, cooperate, specialize, and eventually create civilization-level complexity.
 
-Train cells that learn to:
-- Seek food efficiently
-- Avoid toxins and extreme environments
-- Manage energy and health
-- Survive as long as possible
-- (Later) Reproduce and pass on useful behaviors
+Nothing important is hardcoded. The intelligence has to emerge.
 
-## Tech Stack
+## Core Fantasy
 
-- **Python 3.10+**
-- **Gymnasium** – environment interface
-- **Stable-Baselines3** – PPO (and easy to swap to other algos)
-- **PyTorch** (backend)
-- Optional: ONNX export for future Godot integration
+- Player drops resources, changes temperature, introduces toxins, creates safe zones, triggers catastrophes.
+- Cells learn to gather, store, build shelters, clean toxins, signal each other, specialize, and create lasting systems.
+- Success is measured at the **colony** level, not just individual survival.
+
+## Current Features (v0.2)
+
+- Multi-agent environment (multiple cells sharing one world)
+- Cells can:
+  - Move and eat
+  - Store food in the environment
+  - Build simple structures (shelters / storage)
+  - Clean local toxins
+  - Attempt division
+- External **God Interface** — the training loop (or later the Godot game) can inject resource drops, temperature shifts, toxin events, etc. at any time
+- Reward structure focused on colony flourishing (total biomass, stored resources, structures, average health/lifespan)
+- Still uses independent PPO (easy to train and debug). Ready to evolve toward multi-agent algorithms later.
 
 ## Project Structure
 
 ```
 cell-life-rl/
 ├── env/
-│   └── cell_env.py          # Gymnasium environment (the "physics" of the cell world)
+│   ├── cell_env.py          # Multi-agent world + God interface
+│   └── __init__.py
 ├── agents/
-│   └── train_ppo.py         # Training script
+│   └── train_ppo.py         # Training script (independent PPO)
 ├── config/
-│   └── default.yaml         # Hyperparameters & env settings
-├── models/                  # Saved models go here
+│   └── default.yaml
+├── models/
+├── logs/
 ├── requirements.txt
 └── README.md
 ```
@@ -40,65 +48,42 @@ cell-life-rl/
 ## Quick Start
 
 ```bash
-# 1. Clone
 git clone https://github.com/Iremide-tech/cell-life-rl.git
 cd cell-life-rl
-
-# 2. Create virtual environment (recommended)
 python -m venv venv
-source venv/bin/activate   # Windows: venv\Scripts\activate
-
-# 3. Install dependencies
+source venv/bin/activate
 pip install -r requirements.txt
 
-# 4. Train a PPO agent
+# Train
 python agents/train_ppo.py
 ```
 
-Training will save checkpoints in `models/`.
+## God Interface (how the player influences the world)
 
-## Environment Overview
+The environment exposes methods the Godot side (or the training curriculum) can call:
 
-The `CellEnv` simulates a simplified single-cell world:
+```python
+env.god_drop_food(amount=50, x=None, y=None)      # drop food at location or random
+env.god_set_temperature(global_temp=18.0)         # change world temperature
+env.god_spawn_toxin(intensity=40, radius=3)       # create a toxic zone
+env.god_create_safe_zone(x, y, radius=4)          # lower toxins + stable temp
+env.god_catastrophe(type="heatwave" | "toxin_bloom" | "famine")
+```
 
-**Observation (normalized):**
-- Energy, Health, Age
-- Local temperature, toxin level, food density
-- Distance/direction to nearest food
-- Current traits (metabolism, efficiency, resistances)
+During training we can schedule different “divine regimes” so the cells learn to be robust under both kind and harsh gods.
 
-**Actions (Discrete for simplicity):**
-0. Stay / Wait
-1. Move North
-2. Move South
-3. Move East
-4. Move West
-5. Attempt to Eat (if food is close)
-6. Attempt Division (if energy high enough)
+## Roadmap
 
-**Reward design:**
-- Small positive for staying alive
-- Bonus for gaining energy from food
-- Penalty for taking damage / high toxin / extreme temp
-- Large bonus for successful division
-- Death = episode end (negative terminal reward)
-
-This is intentionally simple so it trains fast and matches what you’ll build in Godot first.
-
-## Next Steps (when you’re ready)
-
-1. Make the Godot cell stats & environment match this Python env closely.
-2. Export trained policy (ONNX or simple weight dump).
-3. Call the policy from Godot (via GDExtension, HTTP, or rule approximation first).
-4. Add multi-cell / population training later.
-
-## Notes
-
-- Start with discrete actions + PPO. It’s stable and easy to debug.
-- Once the basic agent works, we can move to continuous actions or hierarchical RL.
-- Mutation / evolution of traits can be handled outside the RL loop at first (classic evolutionary algorithms), then combined later.
+- [x] Multi-agent world
+- [x] Environment modification (store, build, clean)
+- [x] God action interface
+- [ ] Shared / multi-agent policy algorithms (MAPPO, QMIX, etc.)
+- [ ] Communication channel between cells
+- [ ] Trait evolution + cultural learning
+- [ ] ONNX export for Godot
+- [ ] Curriculum of increasing god difficulty
 
 ---
 
-Built for the cellular life project.  
-You handle the Godot side — this side makes the cells smart.
+You build the Godot god-game.  
+This repo makes the cells worthy of worship (or capable of surviving your wrath).
